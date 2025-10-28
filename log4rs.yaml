@@ -1,0 +1,138 @@
+# Log4rs Configuration for MUX3 Server
+refresh_rate: 30 seconds
+
+appenders:
+  # Console appender for immediate feedback
+  console:
+    kind: console
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] {t} - {m}{n}"
+  
+  # Main application log - all events
+  main_log:
+    kind: rolling_file
+    path: "/home/super/mux3_unified.log"
+    append: true
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] [{T}] {t} - {m}{n}"
+    policy:
+      kind: compound
+      trigger:
+        kind: size
+        limit: 100mb
+      roller:
+        kind: fixed_window
+        pattern: "/home/super/mux3_unified.log.{}"
+        count: 5
+        base: 1
+  
+  # Packet events - received, missing, resent
+  packet_log:
+    kind: rolling_file
+    path: "/home/super/mux3_packets.log"
+    append: true
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] {m}{n}"
+    policy:
+      kind: compound
+      trigger:
+        kind: size
+        limit: 50mb
+      roller:
+        kind: fixed_window
+        pattern: "/home/super/mux3_packets.log.{}"
+        count: 3
+        base: 1
+  
+  # Time synchronization events
+  time_sync_log:
+    kind: rolling_file
+    path: "/home/super/mux3_time_sync.log"
+    append: true
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] {m}{n}"
+    policy:
+      kind: compound
+      trigger:
+        kind: size
+        limit: 50mb
+      roller:
+        kind: fixed_window
+        pattern: "/home/super/mux3_time_sync.log.{}"
+        count: 3
+        base: 1
+  
+  # DC time deviation events
+  dc_deviation_log:
+    kind: rolling_file
+    path: "/home/super/mux3_dc_deviation.log"
+    append: true
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] {m}{n}"
+    policy:
+      kind: compound
+      trigger:
+        kind: size
+        limit: 50mb
+      roller:
+        kind: fixed_window
+        pattern: "/home/super/mux3_dc_deviation.log.{}"
+        count: 3
+        base: 1
+  
+  # Shared memory operations
+  shm_log:
+    kind: rolling_file
+    path: "/home/super/mux3_shm.log"
+    append: true
+    encoder:
+      pattern: "{d(%Y-%m-%d %H:%M:%S%.3f)} [{l}] {m}{n}"
+    policy:
+      kind: compound
+      trigger:
+        kind: size
+        limit: 50mb
+      roller:
+        kind: fixed_window
+        pattern: "/home/super/mux3_shm.log.{}"
+        count: 3
+        base: 1
+
+root:
+  level: info
+  appenders:
+    - console
+    - main_log
+
+loggers:
+  # Packet handling logger
+  mux3::packets:
+    level: info
+    appenders:
+      - packet_log
+      - main_log
+    additive: false
+  
+  # Time synchronization logger
+  mux3::time_sync:
+    level: info
+    appenders:
+      - time_sync_log
+      - main_log
+    additive: false
+  
+  # DC time deviation logger
+  mux3::dc_deviation:
+    level: warn
+    appenders:
+      - dc_deviation_log
+      - main_log
+    additive: false
+  
+  # Shared memory logger
+  mux3::shm:
+    level: info
+    appenders:
+      - shm_log
+      - main_log
+    additive: false

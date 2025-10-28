@@ -1,0 +1,21 @@
+# Ignore build artifacts
+/target/
+**/*.rs.bk
+*.pdb
+
+# Ignore Cargo.lock for libraries (keep it for binaries)
+# Cargo.lock
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
