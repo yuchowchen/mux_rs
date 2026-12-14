@@ -9,10 +9,14 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
+use mux3::applog::Logger;
+use mux3::panichook;
 use mux3::protocol::{self, MAX};
 use mux3::shm::ShmMap;
 
 fn main() -> ExitCode {
+    panichook::install("worker", Logger::new());
+
     // Work.c busy-looped on shm_open until the segment appeared; we poll
     // every 100 ms instead.
     let mut shm = match ShmMap::open_existing(protocol::SHM_NAME, Duration::from_millis(100)) {

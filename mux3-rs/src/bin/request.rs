@@ -9,11 +9,15 @@
 use std::process::ExitCode;
 use std::time::Duration;
 
+use mux3::applog::Logger;
 use mux3::dctime;
+use mux3::panichook;
 use mux3::protocol;
 use mux3::shm::{shm_unlink, ShmMap};
 
 fn main() -> ExitCode {
+    panichook::install("request", Logger::new());
+
     // Start from a guaranteed-fresh segment (Request.c: shm_unlink + O_EXCL).
     let _ = shm_unlink(protocol::SHM_NAME);
 

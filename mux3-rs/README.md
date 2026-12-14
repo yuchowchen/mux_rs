@@ -92,6 +92,9 @@ relocates all log files (default `/home/super`).
   `NULL FILE *`); the problem is reported on stderr.
 * stdout diagnostics are batched into one write per frame and ignore write
   errors (a closed pipe no longer kills the server).
+* A process-wide panic hook records unhandled panics (timestamp, PID, thread,
+  source location, message, and full backtrace) to both `stderr` and
+  `$MUX3_LOG_DIR/mux3_panic.log`.
 * The DC-deviation ring for *SHM-written* timestamps has its own index; the C
   code advanced two rings through one shared counter (`i_DC5140`), so resent
   frames overwrote arbitrary slots.

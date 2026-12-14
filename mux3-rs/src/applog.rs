@@ -6,7 +6,7 @@
 //! when the directory was missing; we report on stderr and keep running).
 
 use std::fs::OpenOptions;
-use std::io::Write;
+use std::io::{self, Write};
 use std::path::PathBuf;
 
 /// Receive-loop log (missing/retransmit diagnostics).
@@ -17,10 +17,13 @@ pub const MUX3_LOG: &str = "mux3.log";
 pub const TIME_COMPARE_LOG: &str = "mux3_time_compare.log";
 /// DC-time deviation diagnostics (frames not 6 ms apart).
 pub const DC_LOG: &str = "mux3_dc.log";
+/// Unhandled panic reports (timestamp, thread, location, message, backtrace).
+pub const PANIC_LOG: &str = "mux3_panic.log";
 
 /// Default log directory of the C server.
 pub const DEFAULT_LOG_DIR: &str = "/home/super";
 
+#[derive(Clone, Debug)]
 pub struct Logger {
     dir: PathBuf,
 }
@@ -43,6 +46,18 @@ impl Logger {
         Logger { dir: dir.into() }
     }
 
+    /// Full path of `file` inside this logger's directory.
+    pub fn path(&self, file: &str) -> PathBuf {
+        self.dir.join(file)
+    }
+
+    /// Append `text` to `dir/file`, creating it if needed, returning any I/O
+    /// error without writing to stderr. Suitable for use inside a panic hook.
+    pub fn try_append(&self, file: &str, text: &str) -> io::Result<()> {
+        let mut f = OpenOptions::new().create(true).append(true).open(self.path(file))?;
+        f.write_all(text.as_bytes())
+    }
+
     /// Append `text` to `dir/file`, creating it if needed.
     /// Returns `false` (after logging to stderr) when the file cannot be used.
     ///
@@ -50,7 +65,7 @@ impl Logger {
     /// entry: entries are rare (gaps, deviations, one per 3 s batch), and
     /// nothing is lost if the file is rotated externally.
     pub fn append(&self, file: &str, text: &str) -> bool {
-        let path = self.dir.join(file);
+        let path = self.path(file);
         let mut f = match OpenOptions::new().create(true).append(true).open(&path) {
             Ok(f) => f,
             Err(e) => {

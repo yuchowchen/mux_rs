@@ -43,6 +43,7 @@ use std::time::Duration;
 
 use mux3::applog::{self, Logger};
 use mux3::dctime;
+use mux3::panichook;
 use mux3::protocol::{self, FRAME_LENGTH};
 use mux3::shm::ShmMap;
 
@@ -98,6 +99,9 @@ fn set_socket_rcvbuf(sock: &UdpSocket, bytes: usize) -> io::Result<()> {
 }
 
 fn main() -> ExitCode {
+    let log = Logger::new();
+    panichook::install("mux3", log.clone());
+
     let port = match std::env::args().nth(1).map(|a| a.parse::<u16>()) {
         None => DEFAULT_PORT,
         Some(Ok(p)) => p,
@@ -108,7 +112,6 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    let log = Logger::new();
 
     // C: `fprintf(fdmux, "Current time is %s\n", asctime(...))` — asctime()
     // already ends in '\n', so the C log has a blank line here.
@@ -143,9 +146,10 @@ fn main() -> ExitCode {
     let mailbox = Arc::new(BatchMailbox::new(protocol::DATA_LENGTH));
     let writer = {
         let mailbox = Arc::clone(&mailbox);
+        let writer_log = log.clone();
         thread::Builder::new()
             .name("shm-writer".to_string())
-            .spawn(move || writer_loop(&mailbox, shm))
+            .spawn(move || writer_loop(&mailbox, &writer_log, shm))
             .expect("failed to spawn SHM writer thread")
     };
 
@@ -241,8 +245,7 @@ impl BatchMailbox {
 /// Rewrite of `thr_func`: publishes finished batches into shared memory,
 /// logs every cycle and rotates `mux3.log`. The C thread polled a flag every
 /// 500 ms; the mailbox wakes it the moment a batch is ready.
-fn writer_loop(mailbox: &BatchMailbox, mut shm: ShmMap) {
-    let log = Logger::new();
+fn writer_loop(mailbox: &BatchMailbox, log: &Logger, mut shm: ShmMap) {
     log.append(applog::MUX3_LOG, "mux3.log record start...\n");
 
     let mut shm_cycles: i32 = 0; // `SHM_j`: verbose dump for the first 11 cycles

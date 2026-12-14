@@ -13,7 +13,9 @@ use std::net::UdpSocket;
 use std::process::ExitCode;
 use std::time::{Duration, Instant};
 
+use mux3::applog::Logger;
 use mux3::dctime;
+use mux3::panichook;
 use mux3::protocol::{self, FRAME_LENGTH};
 
 const SERVER_ADDR: &str = "127.0.0.1:31000";
@@ -33,6 +35,8 @@ fn usage() -> ExitCode {
 }
 
 fn main() -> ExitCode {
+    panichook::install("simulator", Logger::new());
+
     // Optional positional arguments; unparsable values are a usage error.
     let mut args = std::env::args().skip(1);
     let count = match args.next().map(|s| s.parse::<usize>()) {
