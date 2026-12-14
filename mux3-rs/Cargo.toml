@@ -1,0 +1,16 @@
+[package]
+name = "mux3"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.70"
+description = "Rust rewrite of the MUX3 TwinCAT UDP-to-shared-memory relay server"
+license = "MIT"
+
+[dependencies]
+libc = "0.2.191"
+
+# Binaries (auto-discovered):
+#   mux3       - the server        (rewrite of 2023_0716_server_42_14_mux_3.c)
+#   request    - SHM consumer demo (rewrite of Request.c)
+#   worker     - SHM processor demo (rewrite of Work.c)
+#   simulator  - test sender that stands in for the TwinCAT/mux side (new)
